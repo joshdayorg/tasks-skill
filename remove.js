@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+
+const fs = require('fs');
+const path = require('path');
+
+const TASKS_FILE = path.join(__dirname, 'tasks.json');
+
+function loadTasks() {
+  if (!fs.existsSync(TASKS_FILE)) {
+    return { tasks: [], nextId: 1 };
+  }
+  return JSON.parse(fs.readFileSync(TASKS_FILE, 'utf8'));
+}
+
+function saveTasks(data) {
+  fs.writeFileSync(TASKS_FILE, JSON.stringify(data, null, 2));
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  
+  if (args.length === 0) {
+    console.error('Usage: remove.js <task_id>');
+    process.exit(1);
+  }
+
+  const id = parseInt(args[0], 10);
+  if (isNaN(id)) {
+    console.error('Task ID must be a number');
+    process.exit(1);
+  }
+
+  const data = loadTasks();
+  const taskIndex = data.tasks.findIndex(t => t.id === id);
+
+  if (taskIndex === -1) {
+    console.error(`Task #${id} not found`);
+    process.exit(1);
+  }
+
+  const task = data.tasks[taskIndex];
+  data.tasks.splice(taskIndex, 1);
+  saveTasks(data);
+
+  console.log(`✗ Removed task #${id}: "${task.title}"`);
+}
+
+main();
